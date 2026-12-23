@@ -8,6 +8,8 @@ Identifies candidates with subtly impossible profiles:
 - Career timeline impossibilities
 """
 
+from config import REFERENCE_DATE
+
 from datetime import datetime, date
 
 
@@ -113,7 +115,7 @@ def detect_honeypot(candidate: dict) -> tuple[bool, str]:
             default=0
         )
         if latest_grad > 0:
-            years_since_grad = 2026 - latest_grad
+            years_since_grad = REFERENCE_DATE.year - latest_grad
             if years_exp > years_since_grad + 3:  # Allow some overlap
                 flags.append(
                     f"Claims {years_exp} yrs exp but graduated in {latest_grad} "

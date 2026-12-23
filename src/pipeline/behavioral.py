@@ -5,8 +5,9 @@ Scores candidates on availability, responsiveness, reliability,
 and platform engagement using Redrob behavioral signals.
 """
 
-from datetime import datetime, date
+from datetime import datetime
 from config import (
+    REFERENCE_DATE,
     RESPONSE_RATE_GOOD, RESPONSE_RATE_BAD,
     RESPONSE_TIME_GOOD_HOURS, RESPONSE_TIME_BAD_HOURS,
     NOTICE_PERIOD_IDEAL, NOTICE_PERIOD_OK, NOTICE_PERIOD_BAD,
@@ -14,9 +15,6 @@ from config import (
     SALARY_IDEAL_MIN, SALARY_IDEAL_MAX, SALARY_HARD_MAX,
     PREFERRED_LOCATIONS, ACCEPTABLE_LOCATIONS, PREFERRED_COUNTRY,
 )
-
-# Reference date for recency calculations
-REFERENCE_DATE = date(2026, 6, 1)
 
 
 def _days_since(date_str: str) -> int:

@@ -14,12 +14,13 @@ Key capabilities:
 """
 
 import math
-from datetime import datetime, date
+from datetime import datetime
 from agents import (
     BaseAgent, Evidence, Verdict,
     EvidenceType, EvidencePolarity,
 )
 from config import (
+    REFERENCE_DATE,
     RESPONSE_RATE_GOOD, RESPONSE_RATE_BAD,
     RESPONSE_TIME_GOOD_HOURS, RESPONSE_TIME_BAD_HOURS,
     NOTICE_PERIOD_IDEAL, NOTICE_PERIOD_OK, NOTICE_PERIOD_BAD,
@@ -29,10 +30,7 @@ from config import (
 )
 
 
-REFERENCE_DATE = date(2026, 6, 1)
-
-
-def _days_since(date_str: str) -> int:
+def days_since(date_str: str) -> int:
     """Calculate days between a date string and reference date."""
     try:
         d = datetime.strptime(date_str, "%Y-%m-%d").date()
@@ -138,7 +136,7 @@ class AvailabilityAgent(BaseAgent):
         
         # Update 2: Recent activity
         last_active = signals.get("last_active_date", "")
-        days_inactive = _days_since(last_active)
+        days_inactive = days_since(last_active)
         
         if days_inactive <= 7:
             p_available = self._bayesian_update(p_available, 0.7, 0.3)

@@ -9,7 +9,7 @@ candidate discovery and ranking.
 
 Architecture:
   Stage 0: Enhanced Pre-Filter (100K → ~95K)
-  Stage 0.5: Fast Triage (95K → ~12K)
+  Stage 0.5: Fast Triage (95K → 5K)
   Stage 1: 5-Agent Parallel Evaluation
   Stage 2: Adversarial Debate Protocol
   Stage 3: Bayesian Belief Fusion + LCB Ranking
@@ -33,6 +33,7 @@ if sys.platform == "win32":
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
 
+from config import INACTIVE_DAYS_THRESHOLD, MAX_NEXUS_CANDIDATES
 from pipeline.loader import load_candidates
 from pipeline.prefilter import prefilter
 from pipeline.triage import triage_candidates
@@ -42,7 +43,7 @@ from agents.advocate import AdvocateAgent
 from agents.skeptic import SkepticAgent
 from agents.forensic import ForensicAgent
 from agents.trajectory import TrajectoryAgent
-from agents.availability import AvailabilityAgent
+from agents.availability import AvailabilityAgent, days_since
 from fusion.debate import run_debate, compute_disagreement_profile, aggregate_evidence
 from fusion.bayesian import bayesian_fusion, compute_lcb_score
 from fusion.ranker import rank_and_output_nexus
@@ -82,13 +83,7 @@ def run_nexus_pipeline(candidate, agents):
     last_active = signals.get("last_active_date", "")
     notice_days = signals.get("notice_period_days", 60)
     
-    # Check recency (simple heuristic: if last_active contains "2026" or "2025", they're recent)
-    is_recent = False
-    if last_active:
-        for year in ("2026", "2025"):
-            if year in str(last_active):
-                is_recent = True
-                break
+    is_recent = days_since(last_active) <= INACTIVE_DAYS_THRESHOLD
     
     # Availability multiplier
     if open_to_work and response_rate > 0.5 and is_recent:
@@ -222,7 +217,6 @@ def main():
     
     # ── Stage 0.5: Fast Triage ────────────────────────────────────
     # Reduce candidate pool to manageable size for NEXUS
-    MAX_NEXUS_CANDIDATES = 5000
     
     if len(passed_candidates) > MAX_NEXUS_CANDIDATES:
         print(f"\n[Stage 0.5] Fast triage: {len(passed_candidates):,} → top {MAX_NEXUS_CANDIDATES:,}...")

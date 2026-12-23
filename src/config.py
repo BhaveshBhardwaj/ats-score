@@ -6,6 +6,8 @@ All scoring weights, skill taxonomies, and disqualifier rules are derived
 directly from the job description text.
 """
 
+from datetime import date
+
 # ─────────────────────────────────────────────────────────────
 # Skill Taxonomy — semantic groupings of skills by relevance
 # ─────────────────────────────────────────────────────────────
@@ -252,6 +254,13 @@ NOTICE_PERIOD_IDEAL = 30
 NOTICE_PERIOD_OK = 60
 NOTICE_PERIOD_BAD = 90
 INACTIVE_DAYS_THRESHOLD = 180  # 6 months
+
+# "Today" for the hackathon dataset. It is fixed, so the same input always gives the same ranking.
+# Change it to rank candidates from a newer export.
+REFERENCE_DATE = date(2026, 6, 1)
+
+# Candidates that reach the five agents after triage. More would exceed the 5-minute limit.
+MAX_NEXUS_CANDIDATES = 5000
 INACTIVE_DAYS_WARNING = 90
 
 # ─────────────────────────────────────────────────────────────

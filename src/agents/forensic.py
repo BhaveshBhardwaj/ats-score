@@ -17,6 +17,7 @@ from agents import (
     EvidenceType, EvidencePolarity,
 )
 from config import (
+    REFERENCE_DATE,
     MUST_HAVE_SKILLS, CORE_AI_ML_SKILLS, NLP_IR_SKILLS,
     LLM_FINETUNING_SKILLS, MLOPS_PRODUCTION_SKILLS,
     ML_WORK_KEYWORDS,
@@ -283,7 +284,7 @@ class ForensicAgent(BaseAgent):
                 (edu.get("end_year", 0) for edu in education), default=0
             )
             if latest_grad > 0:
-                years_since_grad = 2026 - latest_grad
+                years_since_grad = REFERENCE_DATE.year - latest_grad
                 if years_exp > years_since_grad + 3:
                     evidence.append(self._make_evidence(
                         claim=f"Experience ({years_exp}yr) exceeds time since graduation ({years_since_grad}yr)",

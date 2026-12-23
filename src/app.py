@@ -28,9 +28,8 @@ from agents.skeptic import SkepticAgent
 from agents.forensic import ForensicAgent
 from agents.trajectory import TrajectoryAgent
 from agents.availability import AvailabilityAgent
-from fusion.debate import run_debate, compute_disagreement_profile, aggregate_evidence
-from fusion.bayesian import bayesian_fusion, compute_lcb_score
 from fusion.ranker import generate_nexus_reasoning
+from rank import run_nexus_pipeline as rank_candidate
 
 
 # ---- Page Config ----
@@ -156,27 +155,6 @@ def _init_agents():
     ]
 
 
-def run_nexus_single(candidate, agents):
-    """Run NEXUS on a single candidate."""
-    verdicts = [agent.evaluate(candidate) for agent in agents]
-    disagreement = compute_disagreement_profile(verdicts)
-    
-    if disagreement["needs_debate"]:
-        verdicts = run_debate(verdicts, agents, candidate)
-    
-    all_evidence = aggregate_evidence(verdicts)
-    fusion = bayesian_fusion(verdicts, all_evidence)
-    lcb = compute_lcb_score(fusion)
-    
-    return {
-        "candidate_id": candidate.get("candidate_id", ""),
-        "verdicts": verdicts,
-        "fusion_result": fusion,
-        "lcb_score": lcb,
-        "disagreement": disagreement,
-    }
-
-
 def run_nexus_pipeline(candidates_data, agents):
     """Run NEXUS on all candidates."""
     results = {
@@ -200,8 +178,7 @@ def run_nexus_pipeline(candidates_data, agents):
                 results["honeypots"] += 1
             continue
         
-        nexus_result = run_nexus_single(candidate, agents)
-        nexus_result["_candidate"] = candidate
+        nexus_result = rank_candidate(candidate, agents)
         results["scored"].append(nexus_result)
     
     results["scored"].sort(key=lambda x: (-x["lcb_score"], x["candidate_id"]))

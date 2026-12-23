@@ -36,7 +36,7 @@ python src/rank.py --candidates data/candidates.jsonl --out outputs/submission.c
 ┌─────────────────────────────────────────────────────────┐
 │  STAGE 0.5: AI Triage (FlashText + FastEmbed)           │
 │  FlashText O(N) extraction + CPU Semantic Embedding     │
-│  ~99K → Top 15K elite candidates                        │
+│  ~99K → top 5K candidates                                │
 └───────────────────────┬─────────────────────────────────┘
                         │
     ▼           ▼           ▼           ▼           ▼
@@ -210,7 +210,22 @@ To evaluate 100,000 candidates in under 5 minutes without losing semantic precis
 └── README.md
 ```
 
+## Tests
+
+```bash
+pip install pytest
+pytest tests
+```
+
+The tests use made-up candidates. They check the behaviour of the pipeline, not the quality of the ranking.
+
+"Today" is fixed to the date of the hackathon dataset, so results can be reproduced. To rank newer data,
+change `REFERENCE_DATE` in `src/config.py`.
+
 ## Compute Constraints & Benchmark Proof
+
+These figures come from the hackathon run. That run counted everyone active in 2025 or 2026 as recently
+active. Now the limit is six months, so the ranking of the same dataset can differ slightly.
 
 | Constraint | Limit | NEXUS v2 Performance |
 |-----------|-------|-------------------|
